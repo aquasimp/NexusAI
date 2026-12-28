@@ -4,7 +4,7 @@ NEXUS AI simulates a nine-service system, injects reproducible faults, and runs 
 
 ![NEXUS incident investigation dashboard](docs/images/incident-investigation.png)
 
-## Why it exists
+## Design motivation
 
 Evaluating incident-response logic on live production systems is noisy and risky. This lab pairs a causal queueing simulator with statistical anomaly detection, a scikit-learn root-cause ranker, lexical runbook retrieval, and a human-in-the-loop approval gate so operators and developers can trace what fired, why a service was blamed, and whether a simulated action restored health.
 
@@ -14,7 +14,7 @@ Evaluating incident-response logic on live production systems is noisy and risky
 - **Detection and localization (`backend/nexus/ml/`):** Harmonic + AR(1) baseline detector with a k-of-n persistence gate, blame localization over the dependency graph, and **35** extracted incident features (`FEATURE_NAMES` in [backend/nexus/ml/features.py](backend/nexus/ml/features.py)).
 - **Tools and orchestration (`backend/nexus/agent/`):** **9** registered read-only tools in [backend/nexus/agent/tools.py](backend/nexus/agent/tools.py), optional LLM narration (`auto | deterministic | openai | anthropic | ollama`), and human-approved simulated remediation.
 - **Runbook retrieval (`backend/nexus/rag/`):** BM25 + TF-IDF / TruncatedSVD fused with Reciprocal Rank Fusion over **10** markdown runbooks in `backend/nexus/rag/corpus/`.
-- **Persistence, API, and UI:** FastAPI backend with SQLite persistence and WebSocket updates; Next.js / React / TypeScript dashboard under `web/`.
+- **Persistence, API, and UI:** FastAPI backend with SQLite persistence and Server-Sent Events (SSE) updates; Next.js / React / TypeScript dashboard under `web/`.
 
 ## Run it
 
@@ -51,7 +51,7 @@ cd backend && python -m nexus.evaluation.runner --seeds 12 --clean 24
 - **Missing corpus runbooks:** `scenarios.py` lists 14 `gold_docs`, but 4 are absent from `backend/nexus/rag/corpus/`: `rb-cascade-containment`, `rb-config-rollback`, `rb-jvm-gc`, and `rb-payment-oncall`.
 - **Lexical retrieval only:** Runbook search uses BM25 + TF-IDF/SVD (no embeddings or vector database).
 - **Assumed dollar impact:** Revenue-at-risk and affected-user numbers in [backend/nexus/agent/impact.py](backend/nexus/agent/impact.py) rely on hardcoded constants (`REVENUE_PER_REQ`, `ASSUMED_SESSION_REQS = 7.5`) rather than measured business data.
-- **No committed benchmark artifact:** No saved evaluation JSON is checked into git, so run `make eval` yourself to produce metrics for the current commit.
+- **No committed benchmark artifact:** No saved evaluation JSON is checked into git; run `make eval` to generate metrics for the current commit.
 - **Unverified default Anthropic model ID:** [backend/nexus/config/settings.py](backend/nexus/config/settings.py) defaults `anthropic_model` to `claude-sonnet-5`; without API keys `llm_provider = "auto"` uses the deterministic analyst fallback.
 
 ## References
