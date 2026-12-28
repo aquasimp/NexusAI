@@ -1,37 +1,59 @@
 # NEXUS AI
 
-An incident-investigation lab with nine simulated services. Inject a fault, follow the changes in latency and error rates, and compare the investigator’s diagnosis with the service that actually failed. A human approves an intervention before the simulator applies it.
+NEXUS AI simulates a nine-service system, injects reproducible faults, and runs a staged incident-investigation pipeline over the resulting telemetry and logs. Detection, service localization, root-cause classification, runbook retrieval, and remediation approval are separated so each step can be inspected against the simulator's ground truth.
 
 ![NEXUS incident investigation dashboard](docs/images/incident-investigation.png)
 
-## Run the lab
+## Why it exists
 
-With Docker and Compose installed, run this from the repository root.
+Evaluating incident-response logic on live production systems is noisy and risky. This lab pairs a causal queueing simulator with statistical anomaly detection, a scikit-learn root-cause ranker, lexical runbook retrieval, and a human-in-the-loop approval gate so operators and developers can trace what fired, why a service was blamed, and whether a simulated action restored health.
+
+## Pipeline and components
+
+- **Simulator (`backend/nexus/simulation/`):** 9 services, synthetic logs, deployments, and 7 single-fault scenarios (`db_latency_spike`, `bad_deploy`, `memory_leak`, `traffic_surge`, `dependency_outage`, `api_error_explosion`, `cascading_failure`).
+- **Detection and localization (`backend/nexus/ml/`):** Harmonic + AR(1) baseline detector with a k-of-n persistence gate, blame localization over the dependency graph, and **35** extracted incident features (`FEATURE_NAMES` in [backend/nexus/ml/features.py](backend/nexus/ml/features.py)).
+- **Tools and orchestration (`backend/nexus/agent/`):** **9** registered read-only tools in [backend/nexus/agent/tools.py](backend/nexus/agent/tools.py), optional LLM narration (`auto | deterministic | openai | anthropic | ollama`), and human-approved simulated remediation.
+- **Runbook retrieval (`backend/nexus/rag/`):** BM25 + TF-IDF / TruncatedSVD fused with Reciprocal Rank Fusion over **10** markdown runbooks in `backend/nexus/rag/corpus/`.
+- **Persistence, API, and UI:** FastAPI backend with SQLite persistence and WebSocket updates; Next.js / React / TypeScript dashboard under `web/`.
+
+## Run it
+
+With Docker Compose (no API keys required; runs with the deterministic fallback):
 
 ```bash
 docker compose up --build
 ```
 
-Open the [dashboard](http://localhost:3000). The [API health endpoint](http://localhost:8000/api/health) is a quick way to check the backend. The default investigation uses local models and retrieval.
+Dashboard: `http://localhost:3000`. Health check: `http://localhost:8000/api/health`.
 
-## Follow one incident
-
-1. Start a scenario and watch the downstream services as the injected fault propagates.
-2. Inspect the anomaly evidence and the ranked list of suspected services. Detection, localisation and fault classification are separate steps.
-3. Review the proposed runbook, approve an intervention and watch subsequent telemetry for recovery.
-
-The simulator generates the telemetry and supplies the ground truth. Results describe this environment. The [simulator design](docs/architecture/causal-simulator.md) explains the dependency model, and the [detection notes](docs/architecture/ml-detection.md) describe how the baseline is fitted.
-
-## Reproduce the evaluation
-
-The repository’s recorded run covered **108 simulated episodes**: 12 seeds for each of seven fault scenarios and 24 clean episodes. In 60 localisation cases the true service was among the top three candidates 53 times. Fault classification uses a separate seed-grouped evaluation. The [benchmark guide](docs/evaluation/benchmark-harness.md) explains the denominators and splits.
-
-For local development, use Python 3.11+, Node.js and Make. Run `make setup` once, then `make dev`. With the backend virtual environment active, run these from `backend/`:
+For local development (Python 3.11+, Node.js, Make):
 
 ```bash
-python -m pytest tests
-python -m nexus.evaluation.runner --quick
-python -m nexus.evaluation.runner --seeds 12 --clean 24
+make setup
+make dev
 ```
 
-[API entry point](backend/nexus/main.py) · [Evaluation runner](backend/nexus/evaluation/runner.py) · [Architecture](docs/architecture/system-overview.md) · [MIT license](LICENSE)
+From the repository root with your Python environment active, or inside `backend/`:
+
+```bash
+python -m pytest backend/tests -q
+cd backend && python -m nexus.evaluation.runner --quick
+cd backend && python -m nexus.evaluation.runner --seeds 12 --clean 24
+```
+
+`make eval` runs the 12-seeds-per-scenario + 24-clean-episode benchmark locally (`--quick` is a smoke check matching CI).
+
+## Limitations
+
+- **Simulated data only:** Telemetry, logs, and ground-truth labels come from the built-in simulator. Results reflect this synthetic environment, not production outages.
+- **One fault at a time:** Scenarios inject a single root fault per episode (`scenarios.py`), without overlapping incidents.
+- **Fixed tool sequence:** Although [backend/nexus/agent/llm.py](backend/nexus/agent/llm.py) includes provider adapters, [backend/nexus/agent/orchestrator.py](backend/nexus/agent/orchestrator.py) executes a deterministic sequence of 7 tool calls (`search_logs` twice, `get_deployments`, `get_topology`, `query_metrics`, `search_runbooks`, `compare_windows`) rather than letting an LLM drive a tool-calling loop.
+- **Missing corpus runbooks:** `scenarios.py` lists 14 `gold_docs`, but 4 are absent from `backend/nexus/rag/corpus/`: `rb-cascade-containment`, `rb-config-rollback`, `rb-jvm-gc`, and `rb-payment-oncall`.
+- **Lexical retrieval only:** Runbook search uses BM25 + TF-IDF/SVD (no embeddings or vector database).
+- **Assumed dollar impact:** Revenue-at-risk and affected-user numbers in [backend/nexus/agent/impact.py](backend/nexus/agent/impact.py) rely on hardcoded constants (`REVENUE_PER_REQ`, `ASSUMED_SESSION_REQS = 7.5`) rather than measured business data.
+- **No committed benchmark artifact:** No saved evaluation JSON is checked into git, so run `make eval` yourself to produce metrics for the current commit.
+- **Unverified default Anthropic model ID:** [backend/nexus/config/settings.py](backend/nexus/config/settings.py) defaults `anthropic_model` to `claude-sonnet-5`; without API keys `llm_provider = "auto"` uses the deterministic analyst fallback.
+
+## References
+
+[System overview](docs/architecture/system-overview.md) · [Causal simulator](docs/architecture/causal-simulator.md) · [ML detection](docs/architecture/ml-detection.md) · [Benchmark harness](docs/evaluation/benchmark-harness.md) · [API entry point](backend/nexus/main.py) · [MIT license](LICENSE)
