@@ -2,7 +2,7 @@ import numpy as np
 from nexus.ml.detector import Detector
 from nexus.rag.store import KB
 from nexus.simulation.engine import Engine, Fault
-from nexus.simulation.scenarios import arm
+from nexus.simulation.scenarios import SCENARIOS, arm
 from nexus.simulation.topology import METRICS, SERVICES
 
 
@@ -81,6 +81,13 @@ def test_detector_fires_on_incident_and_is_quiet_when_clean():
     fired = any(det.score_frame(st, e2.sim_time(), e2.tick())["firing"]
                 for _ in range(40))
     assert fired
+
+
+def test_every_scenario_has_complete_reference_runbooks():
+    for scenario in SCENARIOS.values():
+        for doc_id in scenario.gold_docs:
+            assert KB.doc(doc_id) is not None, (scenario.id, doc_id)
+            assert any(chunk.doc_id == doc_id for chunk in KB.chunks), doc_id
 
 
 def test_retrieval_finds_gold_docs():

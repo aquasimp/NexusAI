@@ -13,7 +13,7 @@ const LAYERS = [
   ["4 · Root cause", "REAL",
    "Thirty-five class-agnostic incident features (metric z-peaks, Mann-Kendall memory trend, error/latency dominance, saturation index, log-pattern rates, deploy alignment, SLO ratios) feed a multinomial logistic regression trained on seeded episodes with GroupKFold CV. Per-feature coefficient × standardized-value contributions are surfaced as evidence."],
   ["5 · Retrieval", "REAL",
-   "BM25 fused with TF-IDF + Truncated SVD via reciprocal rank fusion over a 10-document runbook corpus, with a service-tag boost and one-chunk-per-document dedup. Retrieved documents carry an executable action manifest."],
+   "BM25 fused with TF-IDF + Truncated SVD via reciprocal rank fusion over a 14-document runbook corpus, with a service-tag boost and one-chunk-per-document dedup. Retrieved documents carry an executable action manifest."],
   ["6 · Agent", "REAL",
    "A bounded tool-calling loop over nine tools that read genuine world state: query_metrics, search_logs, get_deployments, get_topology, search_runbooks, read_runbook, get_blame_ranking, estimate_impact, compare_windows. The LLM critiques the ranking and narrates; it cannot originate the verdict. Schema-validated output, deterministic analyst fallback."],
   ["7 · Policy & actuation", "REAL plan / SIMULATED effect",

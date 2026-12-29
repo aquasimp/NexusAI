@@ -2,10 +2,10 @@
 from nexus.rag.store import KB
 
 def test_kb_contains_documents():
-    """Verify all 10 standard SRE runbooks are indexed in KB."""
+    """Verify all 14 simulation runbooks are indexed in KB."""
     stats = KB.stats()
-    assert stats["documents"] == 10
-    assert stats["chunks"] >= 10
+    assert stats["documents"] == 14
+    assert stats["chunks"] >= stats["documents"]
     assert stats["vocabulary"] > 50
 
 def test_kb_bm25_and_svd_search():
