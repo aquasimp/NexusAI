@@ -70,7 +70,7 @@ class Investigation:
         self.tool_calls: list[dict] = []
         self.t0 = time.perf_counter()
 
-    # ------------------------------------------------------------- plumbing
+    # plumbing
     async def emit(self, stage: str, status: str, **payload) -> None:
         ev = {"incident_id": self.id, "stage": stage, "status": status,
               "label": dict(STAGES).get(stage, stage),
@@ -86,7 +86,7 @@ class Investigation:
         self.tool_calls.append(res)
         return res
 
-    # ------------------------------------------------------------------ run
+    # run
     async def run(self, detection: dict) -> dict:
         w = self.world
         await self.emit("baseline", "done",
@@ -265,7 +265,7 @@ class Investigation:
         return self._finish("escalated_no_recovery", primary, blame, impact, plan,
                             narrative, verdict)
 
-    # ------------------------------------------------------------ narration
+    # narration
     async def _narrate(self, primary, rule, blame, impact, retrieved,
                        fdict, cmp_result) -> dict:
         evidence = {
@@ -344,7 +344,7 @@ class Investigation:
                 "source": "deterministic-analyst",
                 "degraded_reason": degraded_reason}
 
-    # ----------------------------------------------------------- verification
+    # verification
     async def _verify(self, need_clear: int = 6, max_ticks: int = 42) -> dict:
         w = self.world
         before = w.health["score"]

@@ -91,7 +91,7 @@ class Engine:
         self._traffic_noise = 0.0
         self.last_frame: dict[str, dict[str, float]] = {}
 
-    # ------------------------------------------------------------------ time
+    # time
     def sim_time(self, t: int | None = None) -> float:
         t = self.t if t is None else t
         return self.start_hour * 3600.0 + t * self.dt
@@ -103,7 +103,7 @@ class Engine:
                 + 0.11 * math.sin(4 * math.pi * (tod - 0.12))
                 + 0.04 * math.sin(6 * math.pi * tod))
 
-    # ---------------------------------------------------------------- faults
+    # faults
     def inject(self, fault: Fault) -> Fault:
         self.faults.append(fault)
         return fault
@@ -133,7 +133,7 @@ class Engine:
     def active_faults(self) -> list[Fault]:
         return [f for f in self.faults if f.intensity(self.t) > 1e-6]
 
-    # ------------------------------------------------------------------ tick
+    # tick
     def _ar(self, key, sigma: float, rho: float = 0.86) -> float:
         v = rho * self._noise[key] + math.sqrt(1 - rho ** 2) * self.rng.normal(0, sigma)
         self._noise[key] = v
@@ -241,7 +241,7 @@ class Engine:
         self.t += 1
         return frame
 
-    # ------------------------------------------------------------ remediation
+    # remediation
     def apply_action(self, action_id: str, target: str) -> dict:
         """Mutates the world. Returns what actually changed (may be nothing)."""
         changed: dict = {"action": action_id, "target": target, "effects": []}

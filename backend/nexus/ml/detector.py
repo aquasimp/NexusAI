@@ -84,7 +84,7 @@ class Detector:
         self.threshold: float = 0.0
         self.fitted = False
 
-    # -------------------------------------------------------------- fitting
+    # fitting
     def fit(self, times: np.ndarray, history: dict[str, dict[str, np.ndarray]]) -> "Detector":
         X = _design(times, self.h)
         XtX = X.T @ X + 1e-6 * np.eye(X.shape[1])
@@ -134,7 +134,7 @@ class Detector:
         self.fitted = True
         return self
 
-    # ------------------------------------------------------------- scoring
+    # scoring
     def new_state(self) -> DetectorState:
         return DetectorState(
             last_resid={(s, m): 0.0 for s in self.models for m in METRICS},

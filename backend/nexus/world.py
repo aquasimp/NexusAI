@@ -43,7 +43,7 @@ class World:
         self._task: asyncio.Task | None = None
         self._rng = np.random.default_rng(5)
 
-    # ------------------------------------------------------------------ boot
+    # boot
     def warmup(self) -> dict:
         t0 = time.perf_counter()
         e = Engine(seed=101, tick_seconds=settings.tick_seconds)
@@ -74,7 +74,7 @@ class World:
         if self._task:
             self._task.cancel()
 
-    # ------------------------------------------------------------------ tick
+    # tick
     def _tick_once(self) -> dict:
         t = self.engine.t
         ts = self.engine.sim_time()
@@ -144,7 +144,7 @@ class World:
                 await hub.publish("live", "error", {"message": str(e)})
             await asyncio.sleep(settings.wall_seconds)
 
-    # -------------------------------------------------------------- incidents
+    # incidents
     async def _open_incident(self, anomaly: dict) -> None:
         iid = f"INC-{time.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
         self.active_incident = iid
@@ -227,7 +227,7 @@ class World:
             self._tick_once()
         return {"ok": True, "tick": self.engine.t}
 
-    # ----------------------------------------------------------------- views
+    # views
     def window(self, ticks: int = 140) -> dict:
         n = min(ticks, len(self.frames))
         fr = list(self.frames)[-n:]

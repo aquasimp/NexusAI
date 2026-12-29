@@ -159,7 +159,7 @@ def run(seeds_per_scenario: int | None = None,
         progress("episode", {"done": len(eps) + len(clean), "total": total,
                              "scenario": "clean"})
 
-    # ---------------------------------------------------- anomaly detection
+    # anomaly detection
     tp = sum(1 for e in eps if e["first_detection_tick"] is not None)
     fn = len(eps) - tp
     fp = sum(1 for e in clean if e["false_positive"])
@@ -182,7 +182,7 @@ def run(seeds_per_scenario: int | None = None,
         "n_incident_episodes": len(eps), "n_clean_episodes": len(clean),
     }
 
-    # -------------------------------------------------------- localization
+    # localization
     detected = [e for e in eps if e["first_detection_tick"] is not None]
     ranked = [e["blame_ranking"] for e in detected]
     truth = [SCENARIOS[e["scenario"]].root_service for e in detected]
@@ -203,7 +203,7 @@ def run(seeds_per_scenario: int | None = None,
                 "top3": M.topk_accuracy([a for a, _ in sub], [b for _, b in sub], 3),
                 "n": len(sub)}
 
-    # ------------------------------------------------- RCA (CV) + artifact
+    # RCA (CV) + artifact
     X = np.array([e["features"] for e in detected])
     y = np.array([SCENARIOS[e["scenario"]].root_class for e in detected])
     groups = np.array([e["seed"] % settings.cv_folds for e in detected])
@@ -246,7 +246,7 @@ def run(seeds_per_scenario: int | None = None,
         [SCENARIOS[e["scenario"]].root_class for e in detected],
         [e["rule_pred"] for e in detected], list(CLASSES))["per_class"]
 
-    # ------------------------------------------------------------ retrieval
+    # retrieval
     gold = [list(SCENARIOS[e["scenario"]].gold_docs) for e in detected]
     retrieval = {
         "oracle_class_query": {
@@ -262,7 +262,7 @@ def run(seeds_per_scenario: int | None = None,
                 "the RCA prediction.",
     }
 
-    # ----------------------------------------------------- end-to-end / plan
+    # end-to-end / plan
     act_ok = sum(1 for e in detected
                  if e["planned_action"] in SCENARIOS[e["scenario"]].gold_actions)
     e2e_ok = sum(1 for e in detected

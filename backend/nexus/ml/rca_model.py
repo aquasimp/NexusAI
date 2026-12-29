@@ -57,7 +57,7 @@ def load() -> dict | None:
         return None
 
 
-# --------------------------------------------------------------- learned path
+# learned path
 def predict_learned(art: dict, x: np.ndarray, fdict: dict) -> RCAPrediction:
     pipe: Pipeline = art["pipeline"]
     proba = pipe.predict_proba(x.reshape(1, -1))[0]
@@ -86,7 +86,7 @@ def predict_learned(art: dict, x: np.ndarray, fdict: dict) -> RCAPrediction:
                          round(p, 4), round(m, 4))
 
 
-# ------------------------------------------------------------- rule fallback
+# rule fallback
 def _sig(x: float, c: float, k: float) -> float:
     return 1.0 / (1.0 + np.exp(-(x - c) / max(1e-6, k)))
 

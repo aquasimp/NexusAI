@@ -124,7 +124,7 @@ class KnowledgeBase:
         self.N = len(self.toks)
         self.tf = [{w: t.count(w) for w in set(t)} for t in self.toks]
 
-    # ------------------------------------------------------------- scoring
+    # scoring
     def _bm25(self, q: list[str], k1: float = 1.5, b: float = 0.75) -> np.ndarray:
         s = np.zeros(self.N)
         for w in q:

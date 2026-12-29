@@ -56,7 +56,7 @@ class LLMClient:
                          "deterministic analyst from computed evidence — "
                          "templated over real values, never random text.")}
 
-    # ------------------------------------------------------------------ core
+    # core
     async def complete(self, system: str, user: str,
                        schema: dict | None = None) -> LLMResult:
         if self.provider == "deterministic":
