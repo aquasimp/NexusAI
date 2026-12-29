@@ -31,7 +31,7 @@ docker compose up --build
 
 Dashboard: `http://localhost:3000`. Health check: `http://localhost:8000/api/health`.
 
-For local development (Python 3.11+, Node.js, Make):
+For local development (Python 3.11+, Node.js 22, Make):
 
 ```bash
 make setup
@@ -39,6 +39,16 @@ make dev
 ```
 
 ## Reproduce a benchmark
+
+The [27-episode report](docs/evaluation/quick-example.json) from [this CI run](https://github.com/aquasimp/NexusAI/actions/runs/52454749383) shows where the simulator struggled.
+
+| Question | Result |
+| --- | --- |
+| Did the detector flag the incident? | 15 of 21 incidents |
+| Did it raise a false alarm? | 0 of 6 clean episodes |
+| Did it detect the fault, identify the correct service and cause, and recommend an accepted action? | 6 of 21 incidents |
+
+The detector scored **0.83 F1**. Six missed incidents and nine incomplete or incorrect investigations left room for improvement. These are synthetic examples with only three seeds per fault.
 
 From the repository root with your Python environment active, install the dependencies and run the checks.
 

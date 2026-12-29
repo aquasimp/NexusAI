@@ -1,0 +1,422 @@
+{
+  "run_id": "9f43c5c1102e",
+  "created_at": 1798521801.5042436,
+  "config": {
+    "seeds_per_scenario": 3,
+    "clean_episodes": 6,
+    "pre_ticks": 100,
+    "post_ticks": 90,
+    "tick_seconds": 15.0,
+    "detect_quantile": 0.995,
+    "persistence": "3-of-5"
+  },
+  "detector_fit": {
+    "warmup_ticks": 6240,
+    "fit_seconds": 4.83,
+    "threshold": 0.999
+  },
+  "detection": {
+    "precision": 1.0,
+    "recall": 0.7143,
+    "f1": 0.8333,
+    "tp": 15,
+    "fp": 0,
+    "fn": 6,
+    "tn": 6,
+    "specificity": 1.0,
+    "false_positive_rate_per_clean_episode": 0.0,
+    "pr_auc": 0.9695,
+    "threshold": 0.999,
+    "detection_delay_s": {
+      "n": 15,
+      "mean_ms": 72.0,
+      "p50_ms": 75.0,
+      "p95_ms": 75.0,
+      "max_ms": 75.0
+    },
+    "recall_ci95": [
+      0.5004,
+      0.8619
+    ],
+    "n_incident_episodes": 21,
+    "n_clean_episodes": 6
+  },
+  "localization": {
+    "top1_accuracy": 0.6,
+    "top2_accuracy": 0.8,
+    "top3_accuracy": 0.8,
+    "top1_ci95": [
+      0.3575,
+      0.8018
+    ],
+    "n": 15,
+    "per_scenario": {
+      "db_latency_spike": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "n": 3
+      },
+      "bad_deploy": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "n": 3
+      },
+      "traffic_surge": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "n": 3
+      },
+      "dependency_outage": {
+        "top1": 0.0,
+        "top3": 1.0,
+        "n": 3
+      },
+      "cascading_failure": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "n": 3
+      }
+    }
+  },
+  "root_cause": {
+    "n": 15,
+    "classes": [
+      "db_latency_saturation",
+      "bad_deploy",
+      "memory_leak",
+      "traffic_surge",
+      "dependency_outage",
+      "api_error_explosion",
+      "cascading_failure"
+    ],
+    "cv_scheme": "GroupKFold(n_splits=4) grouped on episode seed",
+    "learned_accuracy": 0.9333,
+    "learned_accuracy_ci95": [
+      0.7018,
+      0.9881
+    ],
+    "per_class": {
+      "db_latency_saturation": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      "bad_deploy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "memory_leak": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "traffic_surge": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0
+      },
+      "dependency_outage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "api_error_explosion": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "cascading_failure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "macro_f1": 0.9314,
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "calibration_bins": [
+      {
+        "bin": "0.2-0.4",
+        "n": 1,
+        "empirical_accuracy": 1.0
+      },
+      {
+        "bin": "0.4-0.6",
+        "n": 2,
+        "empirical_accuracy": 0.5
+      },
+      {
+        "bin": "0.6-0.8",
+        "n": 3,
+        "empirical_accuracy": 1.0
+      },
+      {
+        "bin": "0.8-1.0",
+        "n": 9,
+        "empirical_accuracy": 1.0
+      }
+    ],
+    "artifact_written": "/home/runner/work/NexusAI/NexusAI/backend/data/rca_model.joblib",
+    "rule_baseline_accuracy": 0.4667,
+    "rule_baseline_ci95": [
+      0.2481,
+      0.6988
+    ],
+    "rule_per_class": {
+      "db_latency_saturation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "bad_deploy": {
+        "precision": 0.25,
+        "recall": 0.3333,
+        "f1": 0.2857,
+        "tp": 1,
+        "fp": 3,
+        "fn": 2
+      },
+      "memory_leak": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "traffic_surge": {
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "dependency_outage": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "api_error_explosion": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "cascading_failure": {
+        "precision": 0.5,
+        "recall": 0.6667,
+        "f1": 0.5714,
+        "tp": 2,
+        "fp": 2,
+        "fn": 1
+      }
+    }
+  },
+  "retrieval": {
+    "oracle_class_query": {
+      "recall@3": 1.0,
+      "precision@3": 0.6667,
+      "mrr": 1.0,
+      "ndcg@3": 1.0,
+      "n": 15,
+      "recall@5": 1.0,
+      "precision@5": 0.4,
+      "ndcg@5": 1.0
+    },
+    "predicted_class_query": {
+      "recall@3": 0.6333,
+      "precision@3": 0.4222,
+      "mrr": 0.7167,
+      "ndcg@3": 0.6097,
+      "n": 15,
+      "recall@5": 0.9,
+      "precision@5": 0.36,
+      "ndcg@5": 0.7416
+    },
+    "corpus": {
+      "documents": 14,
+      "chunks": 52,
+      "vocabulary": 728,
+      "svd_components": 48,
+      "retriever": "BM25 + TF-IDF/SVD (RRF fusion)"
+    },
+    "note": "`oracle_class_query` isolates retriever quality; `predicted_class_query` is the end-to-end number the live system actually achieves, since query formulation depends on the RCA prediction."
+  },
+  "investigation": {
+    "remediation_action_accuracy": 0.6,
+    "remediation_ci95": [
+      0.3575,
+      0.8018
+    ],
+    "joint_success_rate": 0.2857,
+    "joint_success_ci95": [
+      0.1381,
+      0.4996
+    ],
+    "definition": "joint success = detected AND correct root service AND correct root-cause class AND recommended action in the runbook's gold action set (rule ranker, no CV leakage).",
+    "n": 21
+  },
+  "latency": {
+    "pipeline_total_ms": {
+      "n": 15,
+      "mean_ms": 4.06,
+      "p50_ms": 3.91,
+      "p95_ms": 5.83,
+      "max_ms": 6.13
+    },
+    "features_and_localize_ms": {
+      "n": 15,
+      "mean_ms": 2.07,
+      "p50_ms": 1.92,
+      "p95_ms": 3.88,
+      "max_ms": 4.15
+    },
+    "retrieval_ms": {
+      "n": 15,
+      "mean_ms": 1.99,
+      "p50_ms": 1.94,
+      "p95_ms": 2.32,
+      "max_ms": 2.43
+    },
+    "detector_score_frame_ms": {
+      "n": 200,
+      "mean_ms": 103.37,
+      "p50_ms": 102.98,
+      "p95_ms": 108.45,
+      "max_ms": 126.16
+    },
+    "note": "Measured on the machine that ran the benchmark, excluding LLM narration (network-bound) and excluding UI stage pacing."
+  },
+  "scenarios": {
+    "db_latency_spike": {
+      "title": "Database latency spike",
+      "root_service": "postgres-primary",
+      "root_class": "db_latency_saturation"
+    },
+    "bad_deploy": {
+      "title": "Failed deployment",
+      "root_service": "payment-service",
+      "root_class": "bad_deploy"
+    },
+    "memory_leak": {
+      "title": "Memory leak",
+      "root_service": "recommendation-service",
+      "root_class": "memory_leak"
+    },
+    "traffic_surge": {
+      "title": "Traffic surge",
+      "root_service": "api-gateway",
+      "root_class": "traffic_surge"
+    },
+    "dependency_outage": {
+      "title": "Third-party dependency outage",
+      "root_service": "stripe-api",
+      "root_class": "dependency_outage"
+    },
+    "api_error_explosion": {
+      "title": "API error explosion",
+      "root_service": "api-gateway",
+      "root_class": "api_error_explosion"
+    },
+    "cascading_failure": {
+      "title": "Cascading failure",
+      "root_service": "redis-cache",
+      "root_class": "cascading_failure"
+    }
+  },
+  "honesty": "Every value in this document was computed by nexus.evaluation.benchmark on synthetic episodes with known ground truth. Nothing is hand-written. Small-n: 95% Wilson intervals are reported for all accuracies."
+}

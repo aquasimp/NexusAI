@@ -1,21 +1,21 @@
 .PHONY: setup api web dev eval train quick test clean lint
 
-PY := backend/.venv/bin/python
-UVICORN := backend/.venv/bin/uvicorn
-PYTEST := backend/.venv/bin/pytest
+PY := .venv/bin/python
+UVICORN := .venv/bin/uvicorn
+PYTEST := .venv/bin/pytest
 
 # Windows fallback detection
 ifeq ($(OS),Windows_NT)
-    PY := backend/.venv/Scripts/python.exe
-    UVICORN := backend/.venv/Scripts/uvicorn.exe
-    PYTEST := backend/.venv/Scripts/pytest.exe
+    PY := .venv/Scripts/python.exe
+    UVICORN := .venv/Scripts/uvicorn.exe
+    PYTEST := .venv/Scripts/pytest.exe
 endif
 
 setup:
 	python -m venv backend/.venv
-	$(PY) -m pip install -U pip
-	$(PY) -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt -e backend
-	cd web && npm install
+	backend/$(PY) -m pip install -U pip
+	backend/$(PY) -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt -e backend
+	cd web && npm ci
 	@echo "\n✓ Setup complete. Run: make dev"
 
 api:
